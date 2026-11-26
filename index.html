@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="值得參考的動漫周邊商品靈感資料庫">
+  <title>MERCH ATLAS｜周邊商品資料庫</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./assets/styles.css?v=7">
+  <script src="./assets/core.js?v=7" defer></script>
+  <script src="./assets/folder-store.js?v=7" defer></script>
+  <script src="./assets/app.js?v=7" defer></script>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <a class="brand" href="./index.html"><span class="brand-icon">M.</span><span>MERCH ATLAS<small>周邊商品靈感資料庫</small></span></a>
+      <div class="header-actions">
+        <button class="button quiet" id="modeToggle" type="button">管理商品</button>
+        <div class="management-actions" id="managementActions" hidden>
+        <details class="data-tools" id="dataTools">
+          <summary>資料工具</summary>
+          <div class="tools-panel">
+            <button type="button" id="reloadBtn" disabled>重新讀取本機資料</button>
+            <button type="button" id="importBtn" disabled>匯入 JSON 至本機</button>
+            <button type="button" id="recoverDraftBtn" hidden disabled>匯入舊版瀏覽器草稿</button>
+            <button type="button" id="exportBtn" disabled>匯出 JSON 備份</button>
+            <button type="button" id="disconnectBtn" hidden>結束本機管理</button>
+          </div>
+        </details>
+        <button class="button quiet" id="connectBtn" type="button">連結 data 資料夾</button>
+        <button class="button quiet" id="manageCategoriesBtn" type="button" disabled>分類管理</button>
+        <button class="button primary" id="addBtn" type="button" disabled>＋ 新增商品</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="intro"><h1>商品靈感庫</h1><p>收集值得參考的商品設計，從材質開始探索更多可能。</p></div>
+      <div class="mode-bar"><span class="mode-dot" id="modeDot" aria-hidden="true"></span><p id="modeStatus" role="status">瀏覽模式 · 點選商品，查看圖片與商品特色。</p></div>
+      <p id="supportNotice" class="load-notice" hidden></p>
+      <p id="loadNotice" class="load-notice" role="status" hidden></p>
+      <section class="library" aria-label="商品列表">
+        <div class="toolbar">
+          <label class="search"><span class="sr-only">搜尋商品</span><span aria-hidden="true">⌕</span><input type="search" id="searchInput" placeholder="搜尋商品名稱、材質或特色"></label>
+          <label class="sort"><span class="sr-only">排序</span><select id="sortFilter"><option value="new">最近更新</option><option value="name">商品名稱</option></select></label>
+        </div>
+        <div class="category-bar"><span class="filter-caption">材質分類</span><div class="chips" id="categoryChips" role="group" aria-label="材質篩選" aria-describedby="filterHint"></div></div>
+        <p id="filterHint" class="filter-hint">可複選，符合任一類別的商品都會顯示。</p>
+        <div class="results-heading"><p id="resultLabel">所有商品</p><span id="resultCount" role="status"></span></div>
+        <div class="card-grid" id="cards"></div>
+        <div id="emptyState" class="empty" hidden><h2>目前沒有符合條件的商品</h2><p>試試其他材質或關鍵字。</p><button class="button primary" id="emptyAddBtn" type="button" disabled hidden>新增一筆商品</button></div>
+      </section>
+    </main>
+    <footer><span>MERCH ATLAS · 個人商品參考資料庫</span><span id="dataMode">讀取商品中…</span></footer>
+  </div>
+  <input type="file" id="jsonInput" accept=".json,application/json" hidden>
+  <dialog class="category-dialog" id="categoryDialog" aria-labelledby="categoryDialogTitle">
+    <div class="category-shell">
+      <div class="dialog-header"><div><h2 id="categoryDialogTitle">分類管理</h2><p>依你的收藏方式，自訂材質與商品類別。</p></div><button type="button" class="close" id="categoryCloseBtn" aria-label="關閉分類管理">×</button></div>
+      <ul class="category-list" id="categoryList" aria-label="目前的分類"></ul>
+      <form class="category-action-panel" id="categoryForm" novalidate>
+        <h3 id="categoryActionTitle">新增分類</h3>
+        <fieldset id="categoryFields">
+          <label class="category-input-label" id="categoryNameField"><span>分類名稱</span><input type="text" id="categoryNameInput" name="categoryName" maxlength="40" autocomplete="off" placeholder="例如：陶瓷類、木製類、生活用品" aria-describedby="categoryHint categoryError"></label>
+          <div id="categoryDeleteInfo" hidden>
+            <p class="category-delete-summary" id="categoryDeleteSummary"></p>
+            <label class="category-input-label" id="categoryReplacementField" hidden><span>將使用中的商品改為</span><select id="categoryReplacement" name="replacement" aria-describedby="categoryHint categoryError"></select></label>
+          </div>
+          <p class="field-help" id="categoryHint">每個名稱最多 40 字，不可重複；至少保留一個分類。</p>
+        </fieldset>
+        <p class="field-error" id="categoryError" role="alert" hidden></p>
+        <p class="category-status" id="categoryStatus" role="status" hidden></p>
+        <div class="category-action-buttons"><button type="button" class="button quiet" id="categoryResetBtn" hidden>取消變更</button><button type="submit" class="button primary" id="categorySaveBtn">新增分類</button></div>
+      </form>
+      <div class="category-footer"><span>分類變更會同步套用到商品。</span><button type="button" class="button quiet" id="categoryDoneBtn">完成</button></div>
+    </div>
+  </dialog>
+  <dialog class="viewer-dialog" id="viewerDialog" aria-labelledby="viewerTitle">
+    <div class="viewer-shell">
+      <div class="dialog-header viewer-header"><div><p class="eyebrow">商品參考</p><h2 id="viewerTitle"></h2></div><button type="button" class="close" id="viewerCloseBtn" aria-label="關閉商品詳情" autofocus>×</button></div>
+      <p class="load-notice" id="viewerNotice" role="status" hidden></p>
+      <div class="viewer-layout">
+        <section class="viewer-gallery" aria-label="商品圖片瀏覽">
+          <div class="gallery-stage" id="viewerStage"></div>
+          <div class="gallery-navigation" id="viewerNavigation" hidden>
+            <button type="button" class="gallery-arrow" id="previousImageBtn" aria-label="上一張圖片">←</button>
+            <span id="viewerImageCount" role="status" aria-live="polite"></span>
+            <button type="button" class="gallery-arrow" id="nextImageBtn" aria-label="下一張圖片">→</button>
+          </div>
+          <div class="gallery-thumbnails" id="viewerThumbnails" role="group" aria-label="選擇商品圖片"></div>
+          <p class="gallery-hint" id="viewerGalleryHint" hidden>點選縮圖或使用鍵盤 ← → 切換圖片。</p>
+        </section>
+        <div class="viewer-information">
+          <section class="detail-section"><h3>材質分類</h3><div class="material-tags detail-materials" id="viewerMaterials"></div></section>
+          <section class="detail-section" id="viewerTagsSection"><h3>商品特色標籤</h3><div class="small-tags detail-tags" id="viewerTags"></div></section>
+          <section class="detail-section"><h3>值得參考的地方</h3><p class="detail-text" id="viewerStrengths"></p></section>
+          <a class="legacy-source-link" id="viewerSourceLink" target="_blank" rel="noopener noreferrer" hidden>查看既有商品來源 ↗</a>
+        </div>
+      </div>
+      <div class="viewer-actions"><button type="button" class="button quiet" id="viewerBackBtn">返回商品清單</button><button type="button" class="button primary" id="viewerEditBtn" hidden>編輯商品</button></div>
+    </div>
+  </dialog>
+  <dialog id="editorDialog" aria-labelledby="dialogTitle">
+    <form id="productForm" novalidate>
+      <div class="dialog-header"><div><h2 id="dialogTitle">新增商品</h2><p id="dialogSubtitle">記錄這件商品值得參考的地方。</p></div><button type="button" class="close" id="closeBtn" aria-label="關閉">×</button></div>
+      <fieldset class="form-grid" id="editorFields">
+        <label class="span-two"><span>商品名稱 <em>*</em></span><input type="text" name="name" maxlength="120" required placeholder="例如：金屬壓克力吊飾"></label>
+        <fieldset class="span-two"><legend>材質分類 <em>*</em> <small>可複選</small></legend><div class="editor-materials" id="editorMaterials" aria-describedby="materialError"></div><p class="field-error" id="materialError" role="alert" hidden>請選擇至少一個材質</p></fieldset>
+        <section class="image-field span-two" aria-labelledby="imageFieldLabel">
+          <h3 class="field-title" id="imageFieldLabel">商品圖片上傳 <small>選填</small></h3>
+          <button class="upload-zone" type="button" id="dropZone" aria-describedby="imageHelp">
+            <span class="upload-icon" aria-hidden="true">＋</span>
+            <strong>拖曳一張或多張圖片到這裡</strong>
+            <span>或點選並複選圖片</span>
+            <small>每件商品最多 20 張 · 每張上限 20 MB<br>JPG、PNG、WebP、GIF、AVIF、SVG</small>
+          </button>
+          <input type="file" id="imageUpload" accept=".jpg,.jpeg,.png,.webp,.gif,.avif,.svg,image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml" multiple hidden>
+          <p class="field-help" id="imageHelp">第一張是商品卡片的封面。可調整順序或移除個別圖片；按「儲存商品」後才會更新本機檔案。</p>
+          <p class="field-error" id="imageError" role="alert" hidden></p>
+          <p class="gallery-editor-status" id="editorGalleryStatus" role="status">尚未加入圖片，商品會以色塊顯示。</p>
+          <div class="editor-gallery" id="editorGallery" role="list" aria-label="商品圖片與排列順序"></div>
+        </section>
+        <label class="span-two"><span>商品特色標籤 <small>以逗號分隔</small></span><input name="tags" maxlength="800" placeholder="磁吸, 可替換, 收納"></label>
+        <label class="span-two"><span>值得參考的地方</span><textarea name="strengths" rows="3" maxlength="3000" placeholder="設計、結構、材質搭配或使用上的亮點"></textarea></label>
+      </fieldset>
+      <a class="legacy-source-link" id="legacySourceLink" target="_blank" rel="noopener noreferrer" hidden>查看既有商品來源 ↗</a>
+      <p class="save-note" id="saveNote">按儲存後，會直接更新本機 data/products.json 與圖片。取消不會寫入新圖片。</p>
+      <p id="editorError" class="field-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="button danger" id="deleteBtn" hidden>刪除商品</button><div class="action-spacer"></div><button type="button" class="button quiet" id="cancelBtn">取消</button><button type="submit" class="button primary" id="saveBtn">儲存商品</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
