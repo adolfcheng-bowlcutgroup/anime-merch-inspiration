@@ -6,15 +6,15 @@
   <meta name="description" content="值得參考的動漫周邊商品靈感資料庫">
   <title>MERCH ATLAS｜周邊商品資料庫</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./assets/styles.css?v=7">
-  <script src="./assets/core.js?v=7" defer></script>
-  <script src="./assets/folder-store.js?v=7" defer></script>
-  <script src="./assets/app.js?v=7" defer></script>
+  <link rel="stylesheet" href="./assets/styles.css?v=7.1">
+  <script src="./assets/core.js?v=7.1" defer></script>
+  <script src="./assets/folder-store.js?v=7.1" defer></script>
+  <script src="./assets/app.js?v=7.1" defer></script>
 </head>
 <body>
   <div class="container">
     <header class="topbar">
-      <a class="brand" href="./index.html"><span class="brand-icon">A.</span><span>ADOLF COLLECT<small>周邊商品靈感資料庫</small></span></a>
+      <a class="brand" href="./index.html"><span class="brand-icon">M.</span><span>MERCH ATLAS<small>周邊商品靈感資料庫</small></span></a>
       <div class="header-actions">
         <button class="button quiet" id="modeToggle" type="button">管理商品</button>
         <div class="management-actions" id="managementActions" hidden>
@@ -35,7 +35,7 @@
       </div>
     </header>
     <main>
-      <div class="intro"><h1>商品靈感庫</h1><p>收集值得開發的商品設計。</p></div>
+      <div class="intro"><h1>商品靈感庫</h1><p>收集值得參考的商品設計，從材質開始探索更多可能。</p></div>
       <div class="mode-bar"><span class="mode-dot" id="modeDot" aria-hidden="true"></span><p id="modeStatus" role="status">瀏覽模式 · 點選商品，查看圖片與商品特色。</p></div>
       <p id="supportNotice" class="load-notice" hidden></p>
       <p id="loadNotice" class="load-notice" role="status" hidden></p>
@@ -51,7 +51,7 @@
         <div id="emptyState" class="empty" hidden><h2>目前沒有符合條件的商品</h2><p>試試其他材質或關鍵字。</p><button class="button primary" id="emptyAddBtn" type="button" disabled hidden>新增一筆商品</button></div>
       </section>
     </main>
-    <footer><span>ADOLF · 商品參考資料庫</span><span id="dataMode">讀取商品中…</span></footer>
+    <footer><span>MERCH ATLAS · 個人商品參考資料庫</span><span id="dataMode">讀取商品中…</span></footer>
   </div>
   <input type="file" id="jsonInput" accept=".json,application/json" hidden>
   <dialog class="category-dialog" id="categoryDialog" aria-labelledby="categoryDialogTitle">
@@ -93,8 +93,8 @@
         <div class="viewer-information">
           <section class="detail-section"><h3>材質分類</h3><div class="material-tags detail-materials" id="viewerMaterials"></div></section>
           <section class="detail-section" id="viewerTagsSection"><h3>商品特色標籤</h3><div class="small-tags detail-tags" id="viewerTags"></div></section>
+          <section class="detail-section" id="viewerReferenceSection" hidden><a class="reference-link" id="viewerSourceLink" target="_blank" rel="noopener noreferrer" aria-label="參考連結（另開分頁）">參考連結</a></section>
           <section class="detail-section"><h3>值得參考的地方</h3><p class="detail-text" id="viewerStrengths"></p></section>
-          <a class="legacy-source-link" id="viewerSourceLink" target="_blank" rel="noopener noreferrer" hidden>查看既有商品來源 ↗</a>
         </div>
       </div>
       <div class="viewer-actions"><button type="button" class="button quiet" id="viewerBackBtn">返回商品清單</button><button type="button" class="button primary" id="viewerEditBtn" hidden>編輯商品</button></div>
@@ -121,9 +121,9 @@
           <div class="editor-gallery" id="editorGallery" role="list" aria-label="商品圖片與排列順序"></div>
         </section>
         <label class="span-two"><span>商品特色標籤 <small>以逗號分隔</small></span><input name="tags" maxlength="800" placeholder="磁吸, 可替換, 收納"></label>
+        <label class="span-two"><span>參考連結 <small>選填</small></span><input type="url" name="sourceUrl" id="sourceUrlInput" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://…" aria-describedby="sourceUrlHelp"><small class="reference-help" id="sourceUrlHelp">可貼上市面上類似商品的完整網址；沒有可留白。</small></label>
         <label class="span-two"><span>值得參考的地方</span><textarea name="strengths" rows="3" maxlength="3000" placeholder="設計、結構、材質搭配或使用上的亮點"></textarea></label>
       </fieldset>
-      <a class="legacy-source-link" id="legacySourceLink" target="_blank" rel="noopener noreferrer" hidden>查看既有商品來源 ↗</a>
       <p class="save-note" id="saveNote">按儲存後，會直接更新本機 data/products.json 與圖片。取消不會寫入新圖片。</p>
       <p id="editorError" class="field-error" role="alert" hidden></p>
       <div class="dialog-actions"><button type="button" class="button danger" id="deleteBtn" hidden>刪除商品</button><div class="action-spacer"></div><button type="button" class="button quiet" id="cancelBtn">取消</button><button type="submit" class="button primary" id="saveBtn">儲存商品</button></div>
